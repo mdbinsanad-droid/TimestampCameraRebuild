@@ -6,20 +6,23 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.awt.image.BufferedImage
 import java.io.File
-import javax.imageio.ImageIO
+import java.util.Base64
 
 class GpsExifMetadataTest {
 
+    /**
+     * A tiny valid JPEG fixture encoded as data so local JVM tests do not
+     * depend on java.awt/ImageIO, which is not available on Android runtimes.
+     */
     private fun createJpeg(): File {
-        val file = File.createTempFile("fieldphoto-gps-", ".jpg")
-        val image = BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB)
-        check(ImageIO.write(image, "jpg", file)) {
-            "The JVM test environment could not create a JPEG fixture"
+        val jpegBytes = Base64.getDecoder().decode(
+            "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABBQJ//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAwEBPwF//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAgEBPwF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQAGPwJ//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPyF//9k="
+        )
+        return File.createTempFile("timestamp-gps-", ".jpg").apply {
+            writeBytes(jpegBytes)
+            deleteOnExit()
         }
-        file.deleteOnExit()
-        return file
     }
 
     @Test
