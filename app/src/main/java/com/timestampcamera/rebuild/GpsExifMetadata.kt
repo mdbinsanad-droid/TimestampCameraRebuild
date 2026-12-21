@@ -91,7 +91,7 @@ internal object GpsExifMetadata {
     }
 
     fun clear(exif: ExifInterface) {
-        gpsTags.forEach { tag -> exif.setAttribute(tag, null) }
+        gpsTags.filterNotNull().forEach { tag -> exif.setAttribute(tag, null) }
     }
 
     fun readSpeedMetersPerSecond(exif: ExifInterface): Double? {
